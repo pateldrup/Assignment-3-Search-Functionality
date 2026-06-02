@@ -3,8 +3,30 @@ const Note = require("../models/note.model");
 // Stub functions to be implemented step by step
 
 const createNote = async (req, res) => {
-  res.status(501).json({ success: false, message: "Not implemented yet" });
+  try {
+    const { title, content, category, isPinned } = req.body;
+    if (!title || !content) {
+      return res.status(400).json({
+        success: false,
+        message: "Title and content are required",
+        data: null
+      });
+    }
+    const newNote = await Note.create({ title, content, category, isPinned });
+    res.status(201).json({
+      success: true,
+      message: "Note created successfully",
+      data: newNote
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+      data: null
+    });
+  }
 };
+
 
 const createBulkNotes = async (req, res) => {
   res.status(501).json({ success: false, message: "Not implemented yet" });
