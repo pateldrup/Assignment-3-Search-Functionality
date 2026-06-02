@@ -74,12 +74,77 @@ const getAllNotes = async (req, res) => {
 
 
 const getNoteById = async (req, res) => {
-  res.status(501).json({ success: false, message: "Not implemented yet" });
+  try {
+    const { id } = req.params;
+    const mongoose = require("mongoose");
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid note ID",
+        data: null
+      });
+    }
+    const note = await Note.findById(id);
+    if (!note) {
+      return res.status(404).json({
+        success: false,
+        message: "Note not found",
+        data: null
+      });
+    }
+    res.status(200).json({
+      success: true,
+      message: "Note fetched successfully",
+      data: note
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+      data: null
+    });
+  }
 };
 
 const getNoteSummary = async (req, res) => {
-  res.status(501).json({ success: false, message: "Not implemented yet" });
+  try {
+    const { id } = req.params;
+    const mongoose = require("mongoose");
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid note ID",
+        data: null
+      });
+    }
+    const note = await Note.findById(id);
+    if (!note) {
+      return res.status(404).json({
+        success: false,
+        message: "Note not found",
+        data: null
+      });
+    }
+    const wordCount = note.content ? note.content.split(/\s+/).filter(Boolean).length : 0;
+    res.status(200).json({
+      success: true,
+      message: "Note summary generated successfully",
+      data: {
+        id: note._id,
+        title: note.title,
+        wordCount,
+        summary: note.content ? note.content.substring(0, 100) + (note.content.length > 100 ? "..." : "") : ""
+      }
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+      data: null
+    });
+  }
 };
+
 
 const replaceNote = async (req, res) => {
   res.status(501).json({ success: false, message: "Not implemented yet" });
