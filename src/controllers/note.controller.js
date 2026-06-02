@@ -55,8 +55,23 @@ const createBulkNotes = async (req, res) => {
 
 
 const getAllNotes = async (req, res) => {
-  res.status(501).json({ success: false, message: "Not implemented yet" });
+  try {
+    const notes = await Note.find();
+    res.status(200).json({
+      success: true,
+      message: "Notes fetched successfully",
+      count: notes.length,
+      data: notes
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+      data: null
+    });
+  }
 };
+
 
 const getNoteById = async (req, res) => {
   res.status(501).json({ success: false, message: "Not implemented yet" });
