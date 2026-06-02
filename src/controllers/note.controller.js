@@ -418,8 +418,43 @@ const filterAndSort = async (req, res) => {
 
 
 const filterAndPaginate = async (req, res) => {
-  res.status(501).json({ success: false, message: "Not implemented yet" });
+  try {
+    const { category, isPinned, page, limit } = req.query;
+    const filter = {};
+    if (category) {
+      filter.category = category;
+    }
+    if (isPinned !== undefined) {
+      filter.isPinned = isPinned === "true";
+    }
+    const pageNum = parseInt(page) || 1;
+    const limitNum = parseInt(limit) || 10;
+    const skip = (pageNum - 1) * limitNum;
+    const total = await Note.countDocuments(filter);
+    const notes = await Note.find(filter).skip(skip).limit(limitNum);
+    const totalPages = Math.ceil(total / limitNum);
+    res.status(200).json({
+      success: true,
+      message: "Notes fetched successfully",
+      data: notes,
+      pagination: {
+        total,
+        page: pageNum,
+        limit: limitNum,
+        totalPages,
+        hasNextPage: pageNum < totalPages,
+        hasPrevPage: pageNum > 1
+      }
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+      data: null
+    });
+  }
 };
+
 
 const sortAndPaginate = async (req, res) => {
   res.status(501).json({ success: false, message: "Not implemented yet" });
